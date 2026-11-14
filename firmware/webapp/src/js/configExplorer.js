@@ -5,6 +5,10 @@ const parseType = (config) => {
         return 'enum';
     }
 
+    if (config.type === 'bool') {
+        return 'bool';
+    }
+
     return 'text';
 };
 
@@ -39,6 +43,12 @@ const inputFromType = (config, type) => {
             select.setAttribute("value", config.value.value);
 
             return select;
+        }
+        case "bool": {
+            const bool = document.createElement('input');
+            bool.setAttribute('type', 'checkbox');
+            bool.setAttribute('checked', config.value);
+            return bool;
         }
         case "text": {
             const text = document.createElement("input");
