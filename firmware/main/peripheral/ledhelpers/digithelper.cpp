@@ -55,10 +55,10 @@ std::map<char, uint8_t> SEGMENT_MASKS = {
     {'_', D},
 };
 
-uint8_t getSegmentMask(char c)
+uint8_t getSegmentMask(const char c)
 {
     // check if char is lowercase
-    bool isLowercase = c >= 'a' && c <= 'z';
+    const bool isLowercase = c >= 'a' && c <= 'z';
 
     auto it = SEGMENT_MASKS.find(c);
     if (it != SEGMENT_MASKS.end())

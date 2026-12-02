@@ -1,6 +1,6 @@
 #include "espclock.h"
 
-constexpr const char * const TAG = "espclock";
+constexpr char TAG[] = "espclock";
 
 // esp-idf includes
 #include <apps/esp_sntp.h>
@@ -8,7 +8,6 @@ constexpr const char * const TAG = "espclock";
 
 // 3rdparty lib includes
 #include <espchrono.h>
-#include <recursivelockhelper.h>
 #include <sunset.h>
 
 // local includes
@@ -31,6 +30,7 @@ espchrono::time_zone espchrono::get_default_timezone() noexcept
 
 namespace espclock {
 
+namespace {
 std::optional<espchrono::utc_clock::time_point> sunrise_time;
 std::optional<espchrono::utc_clock::time_point> sunset_time;
 std::optional<espchrono::millis_clock::time_point> last_sync_time;
@@ -64,6 +64,7 @@ void update_sunrise_sunset()
         last_sync_time = espchrono::millis_clock::now();
     }
 }
+} // namespace
 
 const std::optional<espchrono::utc_clock::time_point>& sunrise()
 {
@@ -104,8 +105,6 @@ void time_sync_notification_cb(struct timeval *tv)
         time_synced = true;
 }
 
-} // namespace
-
 void setTimeInLedManager()
 {
     if (ledmanager::ledManager && configs.ledOverrideDigits.value().empty())
@@ -129,6 +128,8 @@ void setTimeInLedManager()
         }
     }
 }
+
+} // namespace
 
 void begin()
 {

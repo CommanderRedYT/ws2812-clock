@@ -46,15 +46,15 @@ public:
 
     static uint16_t getFps();
 
-    float getBrightness() const { return m_brightness; }
+    [[nodiscard]] float getBrightness() const { return m_brightness; }
 
-    bool isVisible() const { return m_visible && m_brightness > 0; }
+    [[nodiscard]] bool isVisible() const { return m_visible && m_brightness > 0; }
 
     bool setText(std::string_view text);
 
 private:
 
-    std::string toString() const;
+    [[nodiscard]] std::string toString() const;
 
     bool m_visible{};
 

@@ -1,6 +1,6 @@
 #include "wifi.h"
 
-constexpr const char * const TAG = "WIFI";
+constexpr char TAG[] = "WIFI";
 
 // system includes
 #include <expected>

@@ -10,7 +10,6 @@
 #include <esp_sntp.h>
 
 // 3rdparty lib includes
-#include <ArduinoJson.h>
 #include <color_utils.h>
 #include <configwrapper.h>
 #include <cpputils.h>
@@ -46,7 +45,7 @@ std::enable_if_t<
         !std::is_same_v<T, LedAnimationName> &&
         !is_duration_v<T>
         , FromJsonReturnType>
-fromJson(ConfigWrapper<T>& config, const std::string_view value)
+fromJson(ConfigWrapper<T>& config, const std::string_view)
 {
     ESP_LOGW("fromJson", "fromJson not implemented for type %s (nvsKey=%s)", t_to_str<T>::str, config.nvsName());
     return std::unexpected(std::format("fromJson not implemented for type {} (nvsKey={})", t_to_str<T>::str, config.nvsName()));
@@ -73,8 +72,7 @@ fromJson(ConfigWrapper<T>& config, const std::string_view value)
 {
     if (const auto parsed = cpputils::fromString<int32_t>(value))
         return configs.write_config(config, espchrono::seconds32{*parsed});
-    else
-        return std::unexpected(std::format("Invalid value for duration: {}", value));
+    return std::unexpected(std::format("Invalid value for duration: {}", value));
 }
 
 template<typename T>
@@ -85,8 +83,7 @@ fromJson(ConfigWrapper<T>& config, const std::string_view value)
 {
     if (const auto parsed = cpputils::fromString<int32_t>(value))
         return configs.write_config(config, espchrono::minutes32{*parsed});
-    else
-        return std::unexpected(std::format("Invalid value for duration: {}", value));
+    return std::unexpected(std::format("Invalid value for duration: {}", value));
 }
 
 template<typename T>
@@ -97,8 +94,7 @@ fromJson(ConfigWrapper<T>& config, const std::string_view value)
 {
     if (const auto parsed = cpputils::fromString<int32_t>(value))
         return configs.write_config(config, espchrono::milliseconds32{*parsed});
-    else
-        return std::unexpected(std::format("Invalid value for duration: {}", value));
+    return std::unexpected(std::format("Invalid value for duration: {}", value));
 }
 
 template<typename T>
@@ -118,8 +114,7 @@ fromJson(ConfigWrapper<T>& config, const std::string_view value)
 {
     if (cpputils::is_in(value, "true", "false"))
         return configs.write_config(config, value == "true");
-    else
-        return std::unexpected(std::format("Invalid value for bool: {}", value));
+    return std::unexpected(std::format("Invalid value for bool: {}", value));
 }
 
 template<typename T>
@@ -134,8 +129,7 @@ fromJson(ConfigWrapper<T>& config, const std::string_view value)
 {
     if (auto parsed = cpputils::fromString<T>(value))
         return configs.write_config(config, *parsed);
-    else
-        return std::unexpected(std::format("Invalid value for integral: {}", value));
+    return std::unexpected(std::format("Invalid value for integral: {}", value));
 }
 
 template<typename T>
@@ -146,7 +140,8 @@ fromJson(ConfigWrapper<T>& config, const std::string_view value)
 {
     if (value.empty() || value == "null")
         return configs.write_config(config, std::nullopt);
-    else if (const auto parsed = wifi_stack::fromString<wifi_stack::mac_t>(value); parsed)
+
+    if (const auto parsed = wifi_stack::fromString<wifi_stack::mac_t>(value); parsed)
         return configs.write_config(config, *parsed);
     else
         return std::unexpected(parsed.error());
@@ -186,8 +181,7 @@ fromJson(ConfigWrapper<T>& config, const std::string_view value)
 {
     if (auto parsed = cpputils::fromString<std::underlying_type_t<T>>(value))
         return configs.write_config(config, T(*parsed));
-    else
-        return std::unexpected(std::format("could not parse {}", value));
+    return std::unexpected(std::format("could not parse {}", value));
 }
 
 template<typename T>
@@ -198,8 +192,7 @@ fromJson(ConfigWrapper<T>& config, const std::string_view value)
 {
     if (auto parsed = cpputils::parseColor(value))
         return configs.write_config(config, *parsed);
-    else
-        return std::unexpected(std::format("could not parse {}", value));
+    return std::unexpected(std::format("could not parse {}", value));
 }
 
 template<typename T>
@@ -211,10 +204,7 @@ fromJson(ConfigWrapper<T>& config, const std::string_view value)
 {
     if (value.empty() || value == "null")
         return configs.write_config(config, std::nullopt);
-    else
-    {
-        return fromJson(config, value);
-    }
+    return fromJson(config, value);
 }
 
 } // namespace webserver::apihelpers

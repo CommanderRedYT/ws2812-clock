@@ -1,6 +1,6 @@
 #include "mdns_clock.h"
 
-constexpr const char * const TAG = "mDNS";
+constexpr char TAG[] = "mDNS";
 
 // esp-idf includes
 #include <mdns.h>

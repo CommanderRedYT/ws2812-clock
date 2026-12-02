@@ -1,6 +1,6 @@
 #include "webserver_api.h"
 
-constexpr const char * const TAG = "webserver_api";
+constexpr char TAG[] = "webserver_api";
 
 // system includes
 #include <memory>
@@ -223,20 +223,18 @@ esp_err_t api_set_via_post_handler(httpd_req_t* req)
                 ESP_LOGE(TAG, "Failed to send response: %s", esp_err_to_name(resp_res));
             return ESP_FAIL;
         }
-        else
+
+        if (strcmp(contentType, "application/json") != 0)
         {
-            if (strcmp(contentType, "application/json") != 0)
-            {
-                ESP_LOGE(TAG, "Invalid Content-Type: %s", contentType);
-                if (const auto resp_res = esphttpdutils::webserver_resp_send(req, esphttpdutils::ResponseStatus::BadRequest, "application/json", std::format(R"({{"success":false,"message":"Invalid Content-Type: {}"}})", contentType)); resp_res != ESP_OK)
-                    ESP_LOGE(TAG, "Failed to send response: %s", esp_err_to_name(resp_res));
-                return ESP_FAIL;
-            }
+            ESP_LOGE(TAG, "Invalid Content-Type: %s", contentType);
+            if (const auto resp_res = esphttpdutils::webserver_resp_send(req, esphttpdutils::ResponseStatus::BadRequest, "application/json", std::format(R"({{"success":false,"message":"Invalid Content-Type: {}"}})", contentType)); resp_res != ESP_OK)
+                ESP_LOGE(TAG, "Failed to send response: %s", esp_err_to_name(resp_res));
+            return ESP_FAIL;
         }
 
-        // if it does we allocate a buffer to store the body
+        // if it does, we allocate a buffer to store the body
         const auto contentLength = httpd_req_get_hdr_value_len(req, "Content-Length") + 1;
-        char* buffer = static_cast<char*>(malloc(contentLength));
+        const auto buffer = static_cast<char*>(malloc(contentLength));
         if (buffer == nullptr)
         {
             ESP_LOGE(TAG, "Failed to allocate buffer for body");
@@ -380,7 +378,7 @@ esp_err_t api_get_tasks_handler(httpd_req_t* req)
     if (const auto res = cors_handler(req); res != ESP_OK)
         return res;
 
-    auto guard = getApiJson();
+    const auto guard = getApiJson();
     auto& doc = *guard;
 
     doc.clear();
@@ -432,7 +430,7 @@ esp_err_t api_get_ota_status_handler(httpd_req_t* req)
     if (const auto res = cors_handler(req); res != ESP_OK)
         return res;
 
-    auto guard = getApiJson();
+    const auto guard = getApiJson();
     auto& doc = *guard;
 
     doc.clear();
@@ -452,7 +450,7 @@ esp_err_t api_get_ota_status_handler(httpd_req_t* req)
     if (const auto res = esp_app_get_description(); res)
     {
         auto& appDesc = *res;
-        auto currentAppObj = doc.createNestedObject("currentApp");
+        const auto currentAppObj = doc.createNestedObject("currentApp");
 
         currentAppObj["version"] = appDesc.version;
         // currentAppObj["app_elf_sha256"] = appDesc.app_elf_sha256;
@@ -471,7 +469,7 @@ esp_err_t api_get_ota_status_handler(httpd_req_t* req)
     if (ota::otherAppDesc)
     {
         auto& appDesc = *ota::otherAppDesc;
-        auto otherAppObj = doc.createNestedObject("otherApp");
+        const auto otherAppObj = doc.createNestedObject("otherApp");
 
         otherAppObj["version"] = appDesc.version;
         // otherAppObj["app_elf_sha256"] = appDesc.app_elf_sha256;
@@ -634,8 +632,6 @@ esp_err_t api_trigger_reboot_handler(httpd_req_t* req)
     }
 
     esp_restart();
-
-    return ESP_OK;
 }
 
 auto get_handlers()
@@ -656,7 +652,7 @@ auto get_handlers()
 
 } // namespace
 
-void webserver_api_setup(httpd_handle_t handle)
+void webserver_api_setup(const httpd_handle_t handle)
 {
     for (const auto& handler : get_handlers())
     {

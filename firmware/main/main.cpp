@@ -1,4 +1,4 @@
-constexpr const char * const TAG = "main";
+constexpr char TAG[] = "main";
 
 // esp-idf includes
 #include <esp_log.h>
@@ -37,8 +37,7 @@ extern "C" [[noreturn]] void app_main()
     /*--- Task Watchdog ---*/
 #if defined(CONFIG_ESP_TASK_WDT_PANIC) || defined(CONFIG_ESP_TASK_WDT)
     {
-        const auto taskHandle = xTaskGetCurrentTaskHandle();
-        if (!taskHandle)
+        if (const auto taskHandle = xTaskGetCurrentTaskHandle(); !taskHandle)
         {
             ESP_LOGE(TAG, "could not get handle to current main task!");
         }

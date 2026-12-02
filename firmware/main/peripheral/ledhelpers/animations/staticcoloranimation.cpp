@@ -5,7 +5,7 @@
 
 namespace animation {
 
-void StaticColorAnimation::render_all(CRGB* leds, size_t length)
+void StaticColorAnimation::render_all(CRGB* leds, const size_t length)
 {
     Base::render_all(leds, length);
 
@@ -14,7 +14,7 @@ void StaticColorAnimation::render_all(CRGB* leds, size_t length)
     std::fill_n(leds, length, color);
 }
 
-void StaticColorAnimation::render_dot(ClockDot& clockDot, CRGB* leds, size_t leds_length)
+void StaticColorAnimation::render_dot(ClockDot& clockDot, CRGB* leds, const size_t leds_length)
 {
     Base::render_dot(clockDot, leds, leds_length);
 

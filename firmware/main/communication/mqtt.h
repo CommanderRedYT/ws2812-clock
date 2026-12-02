@@ -7,8 +7,8 @@ namespace mqtt {
 
 namespace topics {
 
-constexpr const char * const status = "online"; // Content: "online" or "offline"
-constexpr const char * const config = "status"; // Content: JSON object
+constexpr char status[] = "online"; // Content: "online" or "offline"
+constexpr char config[] = "status"; // Content: JSON object
 
 } // namespace topics
 

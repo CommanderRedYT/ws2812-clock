@@ -1,6 +1,6 @@
 #include "ledanimation.h"
 
-constexpr const char * const TAG = "ledanimation";
+constexpr char TAG[] = "ledanimation";
 
 // 3rdparty lib includes
 #include "arrayview.h"
@@ -19,6 +19,7 @@ constexpr const char * const TAG = "ledanimation";
 
 namespace animation {
 
+namespace {
 LedAnimation* animationsArr[]{
     new RainbowAnimation(),
     new StaticColorAnimation(),
@@ -26,6 +27,7 @@ LedAnimation* animationsArr[]{
     new StroboAnimation(),
     new RandomColorAnimation(),
 };
+} // namespace
 
 cpputils::ArrayView<LedAnimation*> animations{animationsArr};
 

@@ -1,6 +1,6 @@
 #include "webserver_frontend.h"
 
-constexpr const char * const TAG = "webserver_frontend";
+constexpr char TAG[] = "webserver_frontend";
 
 // system includes
 #include <format>
@@ -49,7 +49,8 @@ esp_err_t captive_portal_handler(httpd_req_t *req)
     return handler(req);
 }
 
-esp_err_t handle_not_found(httpd_req_t* req, httpd_err_code_t error)
+namespace {
+esp_err_t handle_not_found(httpd_req_t* req, const httpd_err_code_t error)
 {
     ESP_LOGW(TAG, "handle_not_found(): %d", error);
     // redirect to /
@@ -75,6 +76,7 @@ esp_err_t handle_not_found(httpd_req_t* req, httpd_err_code_t error)
 
     return ESP_OK;
 }
+} // namespace
 
 void webserver_frontend_setup(httpd_handle_t handle)
 {

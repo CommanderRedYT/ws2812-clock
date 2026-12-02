@@ -11,7 +11,7 @@
 
 namespace webserver {
 
-constexpr const auto API_JSON_SIZE = 2048;
+constexpr auto API_JSON_SIZE = 2048;
 
 using ApiJsonDocument = StaticJsonDocument<API_JSON_SIZE>;
 

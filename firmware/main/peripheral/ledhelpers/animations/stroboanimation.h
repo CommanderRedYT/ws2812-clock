@@ -9,19 +9,20 @@ class StroboAnimation : public LedAnimation
 {
     using Base = LedAnimation;
 
-    espchrono::milliseconds32 getUpdateInterval() const override { return espchrono::milliseconds32{48}; }
+public:
+    [[nodiscard]] espchrono::milliseconds32 getUpdateInterval() const override { return espchrono::milliseconds32{48}; }
 
     void update() override;
 
-    constexpr RenderType renderType() const override { return RenderType::AllAtOnce; }
+    [[nodiscard]] constexpr RenderType renderType() const override { return AllAtOnce; }
 
-    cpputils::ColorHelper getPrimaryColor() const override { return cpputils::ColorHelper{0, 0, 0}; }
+    [[nodiscard]] cpputils::ColorHelper getPrimaryColor() const override { return cpputils::ColorHelper{0, 0, 0}; }
 
     void render_all(CRGB* leds, size_t length) override;
 
     void render_dot(ClockDot& clockDot, CRGB* leds, size_t leds_length) override;
 
-    std::optional<LedAnimationName> getEnumValue() const override { return LedAnimationName::Strobo; }
+    [[nodiscard]] std::optional<LedAnimationName> getEnumValue() const override { return LedAnimationName::Strobo; }
 
 private:
     bool m_on{};

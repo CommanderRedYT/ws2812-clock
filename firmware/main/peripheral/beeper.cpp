@@ -1,6 +1,6 @@
 #include "beeper.h"
 
-constexpr const char * const TAG = "Beeper";
+constexpr char TAG[] = "Beeper";
 
 // system includes
 #include <iterator>

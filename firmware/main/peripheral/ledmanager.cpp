@@ -1,6 +1,6 @@
 #include "ledmanager.h"
 
-constexpr const char * const TAG = "ledmanager";
+constexpr char TAG[] = "ledmanager";
 
 // system includes
 #include <format>
@@ -143,15 +143,15 @@ void LedManager::handleVoltageAndCurrent()
     const uint8_t brightnessTarget = !m_visible ? 0 : inSecondaryBrightnessTimeRange ? secondaryBrightness : brightness;
 
     constexpr float fadeFactor = 0.9f;
-    m_brightness = m_brightness * fadeFactor + brightnessTarget * (1.0f - fadeFactor);
+    m_brightness = m_brightness * fadeFactor + static_cast<float>(brightnessTarget) * (1.0f - fadeFactor);
 
     // if difference is less than 1, set to target
-    if (std::abs(m_brightness - brightnessTarget) < 1)
+    if (std::abs(m_brightness - static_cast<float>(brightnessTarget)) < 1)
     {
         m_brightness = brightnessTarget;
     }
 
-    FastLED.setBrightness(m_brightness);
+    FastLED.setBrightness(static_cast<uint8_t>(m_brightness));
 
     if (barrel_jack_connected())
     {
@@ -170,7 +170,7 @@ void begin()
 {
     led_lock.construct();
 
-    FastLED.addLeds<WS2812B, HARDWARE_WS2812B_PIN, HARDWARE_WS2812B_COLOR_ORDER>(leds.data(), leds.size());
+    FastLED.addLeds<WS2812B, HARDWARE_WS2812B_PIN, HARDWARE_WS2812B_COLOR_ORDER>(leds.data(), leds.size()); // NOLINT(*-static-accessed-through-instance)
 
     FastLED.setCorrection(TypicalSMD5050);
 
@@ -239,7 +239,8 @@ void LedManager::render()
     {
         if (espchrono::ago(*m_overrideTriggeredAt) > espchrono::milliseconds32{overrideTimeoutConfig})
         {
-            configs.write_config(configs.ledOverrideDigits, "");
+            if (const auto res = configs.write_config(configs.ledOverrideDigits, ""); !res)
+                ESP_LOGE(TAG, "Error saving ledOverrideDigits: %s", res.error().c_str());
             m_overrideTriggeredAt.reset();
         }
     }
@@ -256,9 +257,9 @@ void LedManager::render()
 
             if (const auto& val = configs.ledOverrideDigits.value(); !val.empty())
             {
-                const auto textChanged = ledManager->setText(val);
 
-                if (overrideTimeoutConfig && textChanged)
+              if (const auto textChanged = ledManager->setText(val);
+                  overrideTimeoutConfig && textChanged)
                 {
                     m_overrideTriggeredAt = now;
                 }

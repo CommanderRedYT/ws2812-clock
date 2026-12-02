@@ -1,7 +1,7 @@
 #include "bme280.h"
 #ifdef HARDWARE_USE_BME280
 
-constexpr const char * const TAG = "sensors::bme280";
+constexpr char TAG[] = "sensors::bme280";
 
 // system includes
 #include <expected>

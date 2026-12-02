@@ -1,6 +1,6 @@
 #include "ota.h"
 
-constexpr const char * const TAG = "OTA";
+constexpr char TAG[] = "OTA";
 
 // esp-idf includes
 #include <esp_image_format.h>
@@ -192,7 +192,7 @@ const std::optional<esp_app_desc_t>& otaAppDesc()
 
 bool isConstructed()
 {
-    return asyncOta;
+    return asyncOta.constructed();
 }
 
 } // namespace ota

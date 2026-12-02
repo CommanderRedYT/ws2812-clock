@@ -1,6 +1,6 @@
 #include "tasks.h"
 
-constexpr const char * const TAG = "tasks";
+constexpr char TAG[] = "tasks";
 
 // 3rdparty lib includes
 #include <espchrono.h>
@@ -52,7 +52,7 @@ void sched_pushStats(const bool printTasks)
     if (printTasks)
         ESP_LOGI(TAG, "begin listing tasks...");
 
-    int totalMillis{};
+    int64_t totalMillis{};
 
     for (auto &task : tasks)
     {
@@ -61,5 +61,5 @@ void sched_pushStats(const bool printTasks)
     }
 
     if (printTasks)
-        ESP_LOGI(TAG, "end listing tasks. total sum of all tasks: %ims", totalMillis);
+        ESP_LOGI(TAG, "end listing tasks. total sum of all tasks: %llims", totalMillis);
 }

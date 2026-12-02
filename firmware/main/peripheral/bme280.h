@@ -2,7 +2,6 @@
 #ifdef HARDWARE_USE_BME280
 
 // system includes
-#include <atomic>
 #include <expected>
 #include <optional>
 #include <string>
@@ -29,7 +28,7 @@ struct BME280
 
     std::optional<BME280SensorData> data{std::nullopt};
 
-    std::string toString() const;
+    [[nodiscard]] std::string toString() const;
 
     std::mutex mutex;
 };

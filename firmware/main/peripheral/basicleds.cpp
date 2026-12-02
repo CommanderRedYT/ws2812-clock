@@ -1,6 +1,6 @@
 #include "basicleds.h"
 
-constexpr const char * const TAG = "BASICLEDS";
+constexpr char TAG[] = "BASICLEDS";
 
 // esp-idf includes
 #include <driver/ledc.h>
@@ -21,7 +21,7 @@ LedConfig ledConfig;
 
 namespace {
 
-void handleLed(Led& led, ledc_channel_t channel)
+void handleLed(Led& led, const ledc_channel_t channel)
 {
     const auto now = espchrono::millis_clock::now();
 
@@ -74,7 +74,7 @@ void begin()
     // PIN: HARDWARE_ALARM_STATUS_LED_PIN
 
     // initialize the LED GPIOs and turn them on
-    ledc_timer_config_t ledc_timer = {
+    constexpr ledc_timer_config_t ledc_timer = {
         .speed_mode = LEDC_HIGH_SPEED_MODE,   // timer mode
         .duty_resolution = RESOLUTION,        // resolution of PWM duty
         .timer_num = LEDC_TIMER_0,            // timer index
@@ -84,7 +84,7 @@ void begin()
 
     ledc_timer_config(&ledc_timer);
 
-    ledc_channel_config_t ledc_channel_ap = {
+    constexpr ledc_channel_config_t ledc_channel_ap = {
         .gpio_num = HARDWARE_AP_STATUS_LED_PIN,
         .speed_mode = LEDC_HIGH_SPEED_MODE,
         .channel = LEDC_CHANNEL_0,
@@ -94,7 +94,7 @@ void begin()
         .hpoint = 0,
     };
 
-    ledc_channel_config_t ledc_channel_sta = {
+    constexpr ledc_channel_config_t ledc_channel_sta = {
         .gpio_num = HARDWARE_STA_STATUS_LED_PIN,
         .speed_mode = LEDC_HIGH_SPEED_MODE,
         .channel = LEDC_CHANNEL_1,
@@ -104,7 +104,7 @@ void begin()
         .hpoint = 0,
     };
 
-    ledc_channel_config_t ledc_channel_alarm = {
+    constexpr ledc_channel_config_t ledc_channel_alarm = {
         .gpio_num = HARDWARE_ALARM_STATUS_LED_PIN,
         .speed_mode = LEDC_HIGH_SPEED_MODE,
         .channel = LEDC_CHANNEL_2,

@@ -18,12 +18,6 @@ using namespace std::chrono_literals;
 
 namespace status {
 
-namespace {
-double round2(double value) {
-    return (int)(value * 100 + 0.5) / 100.0;
-}
-} // namespace
-
 esp_err_t generateStatusJson(JsonObject& statusObj)
 {
     statusObj["version"] = VERSION;
@@ -64,7 +58,7 @@ esp_err_t generateStatusJson(JsonObject& statusObj)
         }
         else
         {
-            ledObj["fps"] = ledManager->getFps();
+            ledObj["fps"] = ledManager->getFps(); // NOLINT(*-static-accessed-through-instance)
             ledObj["brightness"] = ledManager->getBrightness();
             ledObj["visible"] = ledManager->isVisible();
             if (animation::currentAnimation)
@@ -105,10 +99,10 @@ esp_err_t generateStatusJson(JsonObject& statusObj)
         }
         else
         {
-            bme280obj["temp"] = round2(res->temperature);
-            bme280obj["pressure"] = round2(res->pressure);
-            bme280obj["humidity"] = round2(res->humidity);
-            bme280obj["altitude"] = round2(res->altitude);
+            bme280obj["temp"] = std::round(res->temperature);
+            bme280obj["pressure"] = std::round(res->pressure);
+            bme280obj["humidity"] = std::round(res->humidity);
+            bme280obj["altitude"] = std::round(res->altitude);
             bme280obj["millis_ts"] = res->timestamp.time_since_epoch() / 1ms;
         }
     }
@@ -178,7 +172,7 @@ esp_err_t generateStatusJson(std::string& json)
 
 esp_err_t forEveryKey(const std::function<void(const JsonString&, const JsonVariant&)>& callback)
 {
-    auto guard = getApiJson();
+    const auto guard = getApiJson();
     auto& doc = *guard;
 
     doc.clear();

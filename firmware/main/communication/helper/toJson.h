@@ -11,7 +11,6 @@
 // 3rdparty lib includes
 #include <ArduinoJson.h>
 #include <color_utils.h>
-#include <configwrapper.h>
 #include <espchrono.h>
 #include <espwifistack.h>
 
@@ -25,7 +24,7 @@ using namespace typeutils;
 using FromJsonReturnType = std::expected<void, std::string>;
 
 template<typename T>
-typename std::enable_if<
+std::enable_if_t<
         !std::is_same_v<T, bool> &&
         !std::is_integral_v<T> &&
         !std::is_floating_point_v<T> &&
@@ -41,25 +40,25 @@ typename std::enable_if<
         !std::is_same_v<T, cpputils::ColorHelper> &&
         !std::is_same_v<T, SecondaryBrightnessMode> &&
         !std::is_same_v<T, LedAnimationName>
-        , FromJsonReturnType>::type
-toJson(const T& value, JsonDocument &doc)
+        , FromJsonReturnType>
+toJson(const T&, JsonDocument&)
 {
     ESP_LOGW("toJson", "toJson not implemented for type %s", t_to_str<T>::str);
     return std::unexpected(std::string("toJson not implemented for type ") + t_to_str<T>::str);
 }
 
 template<typename T>
-typename std::enable_if<
+std::enable_if_t<
         !is_duration_v<T> &&
         (std::is_same_v<T, SecondaryBrightnessMode> ||
          std::is_same_v<T, LedAnimationName>)
-        , FromJsonReturnType>::type
+        , FromJsonReturnType>
 toJson(const T& value, JsonDocument &doc)
 {
     doc["value"] = toString(value);
     JsonArray arr = doc.createNestedArray("values");
 
-    typesafeenum::iterateEnum<T>::iterate([&](T enum_value, const auto &string_value) {
+    iterateEnum<T>::iterate([&](T, const auto &string_value) {
         arr.add(string_value);
     });
 
@@ -67,11 +66,11 @@ toJson(const T& value, JsonDocument &doc)
 }
 
 template<typename T>
-typename std::enable_if<
+std::enable_if_t<
         std::is_same_v<T, bool> ||
         std::is_integral_v<T> ||
         std::is_floating_point_v<T>
-        , FromJsonReturnType>::type
+        , FromJsonReturnType>
 toJson(const T& value, JsonDocument &doc)
 {
     doc.set(value);
@@ -79,9 +78,9 @@ toJson(const T& value, JsonDocument &doc)
 }
 
 template<typename T>
-typename std::enable_if<
+std::enable_if_t<
         std::is_same_v<T, std::string>
-        , FromJsonReturnType>::type
+        , FromJsonReturnType>
 toJson(const T& value, JsonDocument &doc)
 {
     doc.set(value);
@@ -89,9 +88,9 @@ toJson(const T& value, JsonDocument &doc)
 }
 
 template<typename T>
-typename std::enable_if<
+std::enable_if_t<
         std::is_same_v<T, std::optional<wifi_stack::mac_t>>
-        , FromJsonReturnType>::type
+        , FromJsonReturnType>
 toJson(const T& value, JsonDocument &doc)
 {
     if (value.has_value())
@@ -106,11 +105,11 @@ toJson(const T& value, JsonDocument &doc)
 }
 
 template<typename T>
-typename std::enable_if<
+std::enable_if_t<
         std::is_same_v<T, wifi_auth_mode_t> ||
         std::is_same_v<T, wifi_stack::ip_address_t> ||
         std::is_same_v<T, wifi_stack::mac_t>
-        , FromJsonReturnType>::type
+        , FromJsonReturnType>
 toJson(const T& value, JsonDocument &doc)
 {
     doc.set(wifi_stack::toString(value));
@@ -118,10 +117,10 @@ toJson(const T& value, JsonDocument &doc)
 }
 
 template<typename T>
-typename std::enable_if<
+std::enable_if_t<
         std::is_same_v<T, sntp_sync_mode_t> ||
         std::is_same_v<T, espchrono::DayLightSavingMode>
-        , FromJsonReturnType>::type
+        , FromJsonReturnType>
 toJson(const T& value, JsonDocument &doc)
 {
     doc.set(std::to_underlying(value));
@@ -129,9 +128,9 @@ toJson(const T& value, JsonDocument &doc)
 }
 
 template<typename T>
-typename std::enable_if<
+std::enable_if_t<
         typeutils::is_duration_v<T>
-        , FromJsonReturnType>::type
+        , FromJsonReturnType>
 toJson(const T& value, JsonDocument &doc)
 {
     doc.set(value / 1ms);
@@ -139,9 +138,9 @@ toJson(const T& value, JsonDocument &doc)
 }
 
 template<typename T>
-typename std::enable_if<
+std::enable_if_t<
         std::is_same_v<T, cpputils::ColorHelper>
-        , FromJsonReturnType>::type
+        , FromJsonReturnType>
 toJson(const T& value, JsonDocument &doc)
 {
     doc.set(cpputils::toString(value));
@@ -149,10 +148,10 @@ toJson(const T& value, JsonDocument &doc)
 }
 
 template<typename T>
-typename std::enable_if<
+std::enable_if_t<
         typeutils::is_optional_v<T> &&
         !std::is_same_v<T, std::optional<wifi_stack::mac_t>>
-        , FromJsonReturnType>::type
+        , FromJsonReturnType>
 toJson(const T& value, JsonDocument &doc)
 {
     if (value.has_value())

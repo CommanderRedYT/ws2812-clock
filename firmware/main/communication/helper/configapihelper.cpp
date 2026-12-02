@@ -27,10 +27,10 @@ class PublicJsonDocument : public JsonDocument
 public:
     using JsonDocument::JsonDocument;
 
-    PublicJsonDocument(char* buffer, size_t capacity) : JsonDocument{buffer, capacity} {}
+    PublicJsonDocument(char* buffer, const size_t capacity) : JsonDocument{buffer, capacity} {}
 };
 
-constexpr const char *const TAG = "ConfigApiHelper";
+constexpr char TAG[] = "ConfigApiHelper";
 
 ConfigApiGetResult configApiGetResult;
 ConfigApiSetResult configApiSetResult;
@@ -42,7 +42,7 @@ const ConfigApiGetResult* getConfigAsJson(const char* lastKey)
 {
     espcpputils::RecursiveLockHelper lockHelper{configApiMutex.handle};
 
-    auto guard = getApiJson();
+    const auto guard = getApiJson();
     auto& doc = *guard;
 
     bool lastKeyReached{false};
@@ -82,7 +82,7 @@ const ConfigApiGetResult* getConfigAsJson(const char* lastKey)
             return true;
         }
 
-        JsonObject obj = doc.createNestedObject(config.nvsName());
+        const JsonObject obj = doc.createNestedObject(config.nvsName());
         obj["value"] = currentValue;
         obj["type"] = typeutils::t_to_str<decltype(config.value())>::str;
         obj["touched"] = config.touched();
@@ -115,7 +115,7 @@ const ConfigApiGetResult* getConfigAsJson(const char* lastKey)
     {
         ESP_LOGI(TAG, "Returning partial result, removing trailing parts");
         configApiGetResult.result->pop_back(); // remove trailing '}'
-        *configApiGetResult.result += ","; // add trailing ',' for next batch
+        *configApiGetResult.result += ','; // add trailing ',' for next batch
     }
 
     if (lastKey != nullptr)

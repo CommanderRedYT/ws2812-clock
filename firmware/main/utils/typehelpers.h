@@ -15,8 +15,8 @@ struct is_duration : std::false_type {};
 template<class Rep, class Period>
 struct is_duration<std::chrono::duration<Rep, Period>> : std::true_type {};
 
-template <typename _Tp>
-inline constexpr bool is_duration_v = is_duration<_Tp>::value;
+template <typename Tp>
+inline constexpr bool is_duration_v = is_duration<Tp>::value;
 
 template<typename T>
 struct t_to_str
@@ -97,6 +97,6 @@ struct optional_value_type<std::optional<T>> {
 };
 
 template<typename T>
-using optional_value_type_t = typename optional_value_type<T>::type;
+using optional_value_type_t = optional_value_type<T>::type;
 
 } // namespace typeutils

@@ -33,8 +33,10 @@ enum RenderType {
 class LedAnimation
 {
 public:
+  LedAnimation() = default;
+  virtual ~LedAnimation() = default;
 
-    void start(CRGB* leds, const size_t leds_length)
+  void start(CRGB* leds, const size_t leds_length)
     {
         init(leds, leds_length);
 
@@ -73,17 +75,17 @@ public:
         m_lastRender = espchrono::millis_clock::now();
     }
 
-    virtual std::optional<LedAnimationName> getEnumValue() const { return std::nullopt; };
+    [[nodiscard]] virtual std::optional<LedAnimationName> getEnumValue() const { return std::nullopt; };
 
-    virtual espchrono::milliseconds32 getUpdateInterval() const = 0;
+    [[nodiscard]] virtual espchrono::milliseconds32 getUpdateInterval() const = 0;
 
-    virtual cpputils::ColorHelper getPrimaryColor() const { return cpputils::ColorHelper{0, 0, 0}; }
+    [[nodiscard]] virtual cpputils::ColorHelper getPrimaryColor() const { return cpputils::ColorHelper{0, 0, 0}; }
 
-    virtual constexpr RenderType renderType() const { return RenderType::AllAtOnce; }
+    [[nodiscard]] virtual constexpr RenderType renderType() const { return AllAtOnce; }
 
-    virtual constexpr bool shouldSetDigits() const { return true; }
+    [[nodiscard]] virtual constexpr bool shouldSetDigits() const { return true; }
 
-    bool needsUpdate() const;
+    [[nodiscard]] bool needsUpdate() const;
 
     /*
     void setSpeedMultiplier(float speedMultiplier)

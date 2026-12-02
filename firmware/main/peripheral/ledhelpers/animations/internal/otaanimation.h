@@ -9,19 +9,20 @@ class OtaAnimation : public LedAnimation
 {
     using Base = LedAnimation;
 
+public:
     void update() override;
 
-    espchrono::milliseconds32 getUpdateInterval() const override { return espchrono::milliseconds32{16}; }
+    [[nodiscard]] espchrono::milliseconds32 getUpdateInterval() const override { return espchrono::milliseconds32{16}; }
 
-    constexpr RenderType renderType() const override { return RenderType::ForEveryDigit; }
+    [[nodiscard]] constexpr RenderType renderType() const override { return ForEveryDigit; }
 
-    cpputils::ColorHelper getPrimaryColor() const override { return cpputils::ColorHelper{0, 255, 0}; }
+    [[nodiscard]] cpputils::ColorHelper getPrimaryColor() const override { return cpputils::ColorHelper{0, 255, 0}; }
 
     void render_digit(SevenSegmentDigit& sevenSegmentDigit, size_t digit_idx, CRGB* leds, size_t length) override;
 
     void render_dot(ClockDot& clockDot, CRGB* leds, size_t leds_length) override;
 
-    constexpr bool shouldSetDigits() const override { return false; }
+    [[nodiscard]] constexpr bool shouldSetDigits() const override { return false; }
 
 private:
     uint8_t m_percentage[3]{0, 0, 0};

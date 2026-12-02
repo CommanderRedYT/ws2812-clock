@@ -60,7 +60,7 @@ public:
 
     void renderMask() const;
 
-    std::string toString() const;
+    [[nodiscard]] std::string toString() const;
 
     enum Segment
     {
@@ -77,11 +77,11 @@ public:
 
     void forEverySegment(const std::function<void(Segment, CRGB*, CRGB*, size_t)>& func) const;
 
-    size_t length() const { return m_length; }
+    [[nodiscard]] size_t length() const { return m_length; }
 
-    CRGB* begin() const { return m_startLed; }
+    [[nodiscard]] CRGB* begin() const { return m_startLed; }
 
-    CRGB* end() const { return m_startLed + m_length; }
+    [[nodiscard]] CRGB* end() const { return m_startLed + m_length; }
 
 private:
 

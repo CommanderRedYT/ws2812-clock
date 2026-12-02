@@ -16,7 +16,7 @@ void RandomColorAnimation::update()
     const auto year = static_cast<int>(local_dt.date.year());
     const auto month = static_cast<unsigned>(local_dt.date.month());
     const auto day = static_cast<unsigned>(local_dt.date.day());
-    const int magic_number = year + month + day;
+    const uint32_t magic_number = year + month + day;
 
     CRGB color;
 

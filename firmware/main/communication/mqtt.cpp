@@ -1,6 +1,6 @@
 #include "mqtt.h"
 
-constexpr const char * const TAG = "mqtt";
+constexpr char TAG[] = "mqtt";
 
 // system includes
 #include <tuple>
@@ -46,7 +46,7 @@ bool mqttHassPublished;
 
 namespace {
 
-std::string format_error(esp_mqtt_error_codes_t* error_handle)
+std::string format_error(const esp_mqtt_error_codes_t * error_handle)
 {
     std::string error_type;
     std::string connect_return_code;
@@ -94,7 +94,7 @@ std::string format_error(esp_mqtt_error_codes_t* error_handle)
 
 [[noreturn]] void mqtt_handle_send(void*)
 {
-    auto helper = cpputils::makeCleanupHelper([](){ vTaskDelete(nullptr); });
+    auto helper = cpputils::makeCleanupHelper([]{ vTaskDelete(nullptr); });
 
     while (true)
     {
@@ -124,7 +124,7 @@ std::string format_error(esp_mqtt_error_codes_t* error_handle)
 [[noreturn]] void mqtt_handle_receive(void*)
 {
     static StaticJsonDocument<1024> doc;
-    auto helper = cpputils::makeCleanupHelper([](){ vTaskDelete(nullptr); });
+    auto helper = cpputils::makeCleanupHelper([]{ vTaskDelete(nullptr); });
 
     while (true)
     {
@@ -168,7 +168,8 @@ std::string format_error(esp_mqtt_error_codes_t* error_handle)
                         const auto effect = doc["effect"].as<std::string>();
                         if (const auto parsed = parseLedAnimationName(effect); parsed)
                         {
-                            configs.write_config(configs.ledAnimation, *parsed);
+                            if (const auto res = configs.write_config(configs.ledAnimation, *parsed); !res)
+                                ESP_LOGE(TAG, "mqtt_receive_handle: failed to set config: %s", res.error().c_str());
                         }
                         else
                         {
@@ -179,14 +180,16 @@ std::string format_error(esp_mqtt_error_codes_t* error_handle)
                     if (doc.containsKey("state"))
                     {
                         const auto state = doc["state"].as<std::string>();
-                        configs.write_config(configs.ledAnimationEnabled, state == "ON");
+                        if (const auto res = configs.write_config(configs.ledAnimationEnabled, state == "ON"); !res)
+                            ESP_LOGE(TAG, "mqtt_receive_handle: failed to set config: %s", res.error().c_str());
                     }
 
                     if (doc.containsKey("brightness"))
                     {
                         if (const auto brightness = doc["brightness"].as<int>(); brightness >= 0 && brightness <= 255)
                         {
-                            configs.write_config(configs.ledBrightness, brightness);
+                            if (const auto res = configs.write_config(configs.ledBrightness, brightness); !res)
+                                ESP_LOGE(TAG, "mqtt_receive_handle: failed to set config: %s", res.error().c_str());
                         }
                         else
                         {
@@ -202,9 +205,14 @@ std::string format_error(esp_mqtt_error_codes_t* error_handle)
                             const auto g = color["g"].as<uint8_t>();
                             const auto b = color["b"].as<uint8_t>();
 
-                            configs.write_config(configs.primaryColor, cpputils::ColorHelper{r, g, b});
-                            configs.write_config(configs.secondaryColor, cpputils::ColorHelper{r, g, b});
-                            configs.write_config(configs.tertiaryColor, cpputils::ColorHelper{r, g, b});
+                            if (const auto res = configs.write_config(configs.primaryColor, cpputils::ColorHelper{r, g, b}); !res)
+                                ESP_LOGE(TAG, "mqtt_receive_handle: failed to set config: %s", res.error().c_str());
+
+                            if (const auto res = configs.write_config(configs.secondaryColor, cpputils::ColorHelper{r, g, b}); !res)
+                                ESP_LOGE(TAG, "mqtt_receive_handle: failed to set config: %s", res.error().c_str());
+
+                            if (const auto res = configs.write_config(configs.tertiaryColor, cpputils::ColorHelper{r, g, b}); !res)
+                                ESP_LOGE(TAG, "mqtt_receive_handle: failed to set config: %s", res.error().c_str());
                         }
                     }
 
@@ -212,7 +220,8 @@ std::string format_error(esp_mqtt_error_codes_t* error_handle)
                 }
                 else if (key == "digits")
                 {
-                    configs.write_config(configs.ledOverrideDigits, value);
+                    if (const auto res = configs.write_config(configs.ledOverrideDigits, value); !res)
+                        ESP_LOGE(TAG, "mqtt_receive_handle: failed to set config: %s", res.error().c_str());
 
                     lastMqttPublish = std::nullopt;
                 }
@@ -261,16 +270,16 @@ void publishHomeassistantDiscovery()
 
     // const long long expireAfter = configs.mqttPublishInterval.value() / 1s + 5;
 
-    auto fillCommonStuff = [&](JsonDocument& doc) {
-        doc["device"]["identifiers"][0] = configs.hostname.value();
-        doc["device"]["name"] = configs.customName.value();
-        doc["device"]["manufacturer"] = "ws2812-clock";
-        doc["device"]["model"] = "ws2812-clock-BME280";
-        doc["device"]["sw_version"] = VERSION;
-        doc["qos"] = 1;
+    auto fillCommonStuff = [&](JsonDocument& document) {
+        document["device"]["identifiers"][0] = configs.hostname.value();
+        document["device"]["name"] = configs.customName.value();
+        document["device"]["manufacturer"] = "ws2812-clock";
+        document["device"]["model"] = "ws2812-clock-BME280";
+        document["device"]["sw_version"] = VERSION;
+        document["qos"] = 1;
         if (configurationUrl)
         {
-            doc["device"]["configuration_url"] = *configurationUrl;
+            document["device"]["configuration_url"] = *configurationUrl;
         }
         // doc["expire_after"] = expireAfter;
     };
@@ -467,7 +476,8 @@ void publishHomeassistantDiscovery()
         {
             JsonArray effectList = doc.createNestedArray("effect_list");
             iterateEnum<LedAnimationName>::iterate([&effectList](LedAnimationName, const char *name) {
-                effectList.add(name);
+                  // ReSharper disable once CppExpressionWithoutSideEffects
+                  effectList.add(name);
             });
         }
 
@@ -508,12 +518,11 @@ void publishHomeassistantDiscovery()
     mqttHassPublished = true;
 }
 
-void event_handler(void*, esp_event_base_t event_base, int32_t event_id_arg, void *event_data)
+void event_handler(void*, const esp_event_base_t event_base, int32_t event_id_arg, const void *event_data)
 {
-    auto* data = reinterpret_cast<const esp_mqtt_event_t*>(event_data);
-    auto event_id = static_cast<esp_mqtt_event_id_t>(event_id_arg);
+    auto* data = static_cast<const esp_mqtt_event_t*>(event_data);
 
-    switch (event_id)
+  switch (const auto event_id = static_cast<esp_mqtt_event_id_t>(event_id_arg))
     {
     case MQTT_EVENT_ERROR:
         ESP_LOGI(TAG, "%s event_id=MQTT_EVENT_ERROR (%d)", event_base, event_id);
@@ -533,8 +542,8 @@ void event_handler(void*, esp_event_base_t event_base, int32_t event_id_arg, voi
 
         mqttState = MqttState::Connected;
 
-        client.subscribe(std::format("{}/{}/set/#", configs.mqttTopic.value(), configs.hostname.value()).c_str(), 0);
-        client.publish(std::format("{}/{}/online", configs.mqttTopic.value(), configs.hostname.value()).c_str(), "true", 0, 1);
+        client.subscribe(std::format("{}/{}/set/#", configs.mqttTopic.value(), configs.hostname.value()), 0);
+        client.publish(std::format("{}/{}/online", configs.mqttTopic.value(), configs.hostname.value()), "true", 0, 1);
 
         break;
     case MQTT_EVENT_DISCONNECTED:
@@ -576,8 +585,8 @@ void init(std::string_view url)
     espcpputils::RecursiveLockHelper guard{global::global_lock->handle};
 
     static const std::string lastWillTopic = std::format("{}/{}/online", configs.mqttTopic.value(), configs.hostname.value());
-    static constexpr const char * const lastWillMessage = "false";
-    static constexpr const size_t lastWillMessageLen = std::char_traits<char>::length(lastWillMessage);
+    static constexpr auto lastWillMessage = "false";
+    static constexpr size_t lastWillMessageLen = std::char_traits<char>::length(lastWillMessage);
 
     client = {};
     lastMqttUrl = {};
@@ -605,7 +614,7 @@ void init(std::string_view url)
         }
     }
 
-    esp_mqtt_client_config_t mqtt_cfg{
+    const esp_mqtt_client_config_t mqtt_cfg{
             .broker = {
                     .address = {
                             .uri = url.data(),
@@ -632,7 +641,7 @@ void init(std::string_view url)
 
     lastMqttUrl = url;
 
-    if (const auto res = client.register_event(MQTT_EVENT_ANY, event_handler, nullptr); res != ESP_OK)
+    if (const auto res = client.register_event(MQTT_EVENT_ANY, reinterpret_cast<esp_event_handler_t>(event_handler), nullptr); res != ESP_OK)
     {
         ESP_LOGE(TAG, "Failed to register MQTT event handler: %s", esp_err_to_name(res));
         mqttState = MqttState::Error;

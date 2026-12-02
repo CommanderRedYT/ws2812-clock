@@ -21,15 +21,15 @@ public:
 
     void on(const bool on) { m_on = on; }
 
-    bool on() const { return m_on; }
+    [[nodiscard]] bool on() const { return m_on; }
 
-    CRGB* begin() const { return m_startLed; }
-    CRGB* end() const { return m_startLed + m_length; }
-    size_t length() const { return m_length; }
+    [[nodiscard]] CRGB* begin() const { return m_startLed; }
+    [[nodiscard]] CRGB* end() const { return m_startLed + m_length; }
+    [[nodiscard]] size_t length() const { return m_length; }
 
-    std::string toString() const;
+    [[nodiscard]] std::string toString() const;
 
-    DotPlacement placement() const { return m_placement; }
+    [[nodiscard]] DotPlacement placement() const { return m_placement; }
 
 private:
     CRGB* m_startLed;

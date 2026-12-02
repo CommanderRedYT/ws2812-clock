@@ -11,7 +11,7 @@ void OtaAnimation::update()
     ESP_LOGI("OtaAnimation", "update");
     Base::update();
 
-    auto otaPercentage = static_cast<uint8_t>(ota::percent());
+    const auto otaPercentage = static_cast<uint8_t>(ota::percent());
 
     m_percentage[0] = otaPercentage / 100;
     m_percentage[1] = (otaPercentage / 10) % 10;
@@ -20,7 +20,7 @@ void OtaAnimation::update()
     m_digit_count = otaPercentage == 100 ? 3 : otaPercentage / 10 == 0 ? 1 : 2;
 }
 
-void OtaAnimation::render_digit(SevenSegmentDigit& sevenSegmentDigit, size_t digit_idx, CRGB* leds, size_t length)
+void OtaAnimation::render_digit(SevenSegmentDigit& sevenSegmentDigit, const size_t digit_idx, CRGB* leds, const size_t length)
 {
     ESP_LOGI("OtaAnimation", "render_digit digit_idx=%d", digit_idx);
     Base::render_digit(sevenSegmentDigit, digit_idx, leds, length);
@@ -34,12 +34,12 @@ void OtaAnimation::render_digit(SevenSegmentDigit& sevenSegmentDigit, size_t dig
         sevenSegmentDigit.clear();
     }
 
-    std::fill(leds, leds + length, CRGB::Green);
+    std::fill_n(leds, length, CRGB::Green);
 }
 
-void OtaAnimation::render_dot(ClockDot& clockDot, CRGB* leds, size_t leds_length)
+void OtaAnimation::render_dot(ClockDot& clockDot, CRGB*, size_t)
 {
-    std::fill(clockDot.begin(), clockDot.end(), CRGB::Black);
+    std::ranges::fill(clockDot, CRGB::Black);
 }
 
 LedAnimation* otaAnimation{new OtaAnimation()};

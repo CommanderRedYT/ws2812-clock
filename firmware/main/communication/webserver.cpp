@@ -1,6 +1,6 @@
 #include "webserver.h"
 
-constexpr const char * const TAG = "webserver";
+constexpr char TAG[] = "webserver";
 
 // esp-idf includes
 #include <esp_http_server.h>
