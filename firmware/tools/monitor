@@ -1,2 +1,8 @@
 #!/bin/bash
-idf.py -p /dev/ttyUSB0 -b 115200 monitor
+if [ -f /dev/ttyACM0 ]; then
+  idf.py -p /dev/ttyACM0 -b 115200 monitor
+elif [ -f /dev/ttyUSB0 ]; then
+  idf.py -p /dev/ttyUSB0 -b 115200 monitor
+else
+  idf.py -b 115200 monitor
+fi

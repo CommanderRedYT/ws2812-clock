@@ -1,2 +1,8 @@
 #!/bin/bash
-idf.py -p /dev/ttyUSB0 -b 921600 app-flash monitor -b 115200
+if [ -f /dev/ttyACM0 ]; then
+  idf.py -p /dev/ttyACM0 -b 921600 app-flash monitor -b 115200
+elif [ -f /dev/ttyUSB0 ]; then
+  idf.py -p /dev/ttyUSB0 -b 921600 app-flash monitor -b 115200
+else
+  idf.py -b 921600 app-flash monitor -b 115200
+fi

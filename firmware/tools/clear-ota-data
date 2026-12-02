@@ -1,2 +1,8 @@
 #!/bin/bash
-idf.py -p /dev/ttyUSB0 -b 921600 erase-otadata
+if [ -f /dev/ttyACM0 ]; then
+  idf.py -p /dev/ttyACM0 -b 921600 erase-otadata
+elif [ -f /dev/ttyUSB0 ]; then
+  idf.py -p /dev/ttyUSB0 -b 921600 erase-otadata
+else
+  idf.py -b 921600 erase-otadata
+fi
