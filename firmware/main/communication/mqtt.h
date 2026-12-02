@@ -1,7 +1,16 @@
 #pragma once
 
 // 3rdparty lib includes
-#include <wrappers/mqtt_client.h>
+#include <cpptypesafeenum.h>
+
+#define MqttStateValues(x) \
+  x(NotStarted) \
+  x(Error) \
+  x(Initialized) \
+  x(Started) \
+  x(Connecting) \
+  x(Connected)
+DECLARE_GLOBAL_TYPESAFE_ENUM(MqttState, : uint8_t, MqttStateValues);
 
 namespace mqtt {
 
@@ -12,12 +21,16 @@ constexpr char config[] = "status"; // Content: JSON object
 
 } // namespace topics
 
-extern espcpputils::mqtt_client client;
-
 void begin();
 
 void update();
 
 void force_publish_status();
+
+MqttState getMqttState();
+
+bool mqttIsConnected();
+
+bool homeassistantPublished();
 
 } // namespace mqtt

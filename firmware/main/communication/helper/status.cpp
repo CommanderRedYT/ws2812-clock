@@ -6,6 +6,7 @@
 #include <espwifistack.h>
 
 // local includes
+#include "communication/mqtt.h"
 #include "communication/webserver_api.h"
 #include "peripheral/bme280.h"
 #include "peripheral/ledhelpers/ledanimation.h"
@@ -133,6 +134,14 @@ esp_err_t generateStatusJson(JsonObject& statusObj)
         {
             staObj["error"] = ap_result.error();
         }
+    }
+
+    {
+        auto mqttObj = statusObj.createNestedObject("mqtt");
+
+        mqttObj["status"] = toString(mqtt::getMqttState());
+        mqttObj["connected"] = mqtt::mqttIsConnected();
+        mqttObj["hass_published"] = mqtt::homeassistantPublished();
     }
 
     return ESP_OK;

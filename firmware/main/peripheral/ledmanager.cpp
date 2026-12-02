@@ -300,7 +300,7 @@ void LedManager::render()
             currentAnimation->render_dot(lower_dot, leds.begin(), leds.size());
 
             const auto diffMs = espchrono::ago(start_update) / 1ms;
-            ESP_LOGI(TAG, "Updating animation took %lldms", diffMs);
+            ESP_LOGD(TAG, "Updating animation took %lldms", diffMs);
         }
     }
 

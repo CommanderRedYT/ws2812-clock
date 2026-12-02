@@ -21,30 +21,18 @@ constexpr char TAG[] = "mqtt";
 
 namespace mqtt {
 
-espcpputils::mqtt_client client;
-
 namespace {
+
+espcpputils::mqtt_client client;
 
 espcpputils::LockingQueue<std::tuple<std::string, std::string>> publishQueue;
 espcpputils::LockingQueue<std::tuple<std::string, std::string>> receiveQueue;
 
-enum class MqttState
-{
-    NotStarted = 0,
-    Error,
-    Initialized,
-    Started,
-    Connecting,
-    Connected,
-} mqttState;
+MqttState mqttState;
 
 std::string lastMqttUrl;
 std::optional<espchrono::millis_clock::time_point> lastMqttPublish;
 bool mqttHassPublished;
-
-} // namespace
-
-namespace {
 
 std::string format_error(const esp_mqtt_error_codes_t * error_handle)
 {
@@ -96,10 +84,23 @@ std::string format_error(const esp_mqtt_error_codes_t * error_handle)
 {
     auto helper = cpputils::makeCleanupHelper([]{ vTaskDelete(nullptr); });
 
+    static uint8_t counter{0};
+
     while (true)
     {
+        counter = 0;
+
         while (auto entry = publishQueue.tryPop())
         {
+            if (counter >= 5)
+            {
+                ESP_LOGI(TAG, "Taking a break handling publishing...");
+                vTaskDelay(pdMS_TO_TICKS(250));
+                break;
+            }
+
+            counter++;
+
             espcpputils::RecursiveLockHelper guard{global::global_lock->handle};
 
             if (!client)
@@ -115,6 +116,8 @@ std::string format_error(const esp_mqtt_error_codes_t * error_handle)
                 publishQueue.clear();
                 continue;
             }
+
+            vTaskDelay(pdMS_TO_TICKS(1));
         }
 
         vTaskDelay(pdMS_TO_TICKS(100)); // delay 100ms
@@ -126,10 +129,23 @@ std::string format_error(const esp_mqtt_error_codes_t * error_handle)
     static StaticJsonDocument<1024> doc;
     auto helper = cpputils::makeCleanupHelper([]{ vTaskDelete(nullptr); });
 
+    static uint8_t counter{0};
+
     while (true)
     {
+        counter = 0;
+
         while (auto entry = receiveQueue.tryPop())
         {
+            if (counter >= 5)
+            {
+                ESP_LOGI(TAG, "Taking a break handling receiving...");
+                vTaskDelay(pdMS_TO_TICKS(250));
+                break;
+            }
+
+            counter++;
+
             espcpputils::RecursiveLockHelper guard{global::global_lock->handle};
             espcpputils::RecursiveLockHelper ledGuard{ledmanager::led_lock->handle};
 
@@ -230,6 +246,8 @@ std::string format_error(const esp_mqtt_error_codes_t * error_handle)
                     ESP_LOGE(TAG, "mqtt_receive_handle: unknown key %s", key.c_str());
                 }
             }
+
+            vTaskDelay(pdMS_TO_TICKS(1));
         }
 
         vTaskDelay(pdMS_TO_TICKS(100)); // delay 100ms
@@ -559,7 +577,7 @@ void event_handler(void*, const esp_event_base_t event_base, int32_t event_id_ar
         ESP_LOGI(TAG, "%s event_id=MQTT_EVENT_UNSUBSCRIBED (%d)", event_base, event_id);
         break;
     case MQTT_EVENT_PUBLISHED:
-        ESP_LOGI(TAG, "%s event_id=MQTT_EVENT_PUBLISHED (%d)", event_base, event_id);
+        ESP_LOGD(TAG, "%s event_id=MQTT_EVENT_PUBLISHED (%d)", event_base, event_id);
 
         break;
     case MQTT_EVENT_DATA:
@@ -591,28 +609,6 @@ void init(std::string_view url)
     client = {};
     lastMqttUrl = {};
     mqttState = MqttState::NotStarted;
-
-    {
-        const auto result = espcpputils::createTask(mqtt_handle_send, "mqttSend", 4096, nullptr, 5, nullptr,
-                                                    espcpputils::CoreAffinity::Both);
-        if (result != pdPASS)
-        {
-            auto msg = std::format("failed creating mqtt task {}", result);
-            ESP_LOGE(TAG, "%.*s", msg.size(), msg.data());
-            return;
-        }
-    }
-
-    {
-        const auto result = espcpputils::createTask(mqtt_handle_receive, "mqttReceive", 4096, nullptr, 5, nullptr,
-                                                    espcpputils::CoreAffinity::Both);
-        if (result != pdPASS)
-        {
-            auto msg = std::format("failed creating mqtt task {}", result);
-            ESP_LOGE(TAG, "%.*s", msg.size(), msg.data());
-            return;
-        }
-    }
 
     const esp_mqtt_client_config_t mqtt_cfg{
             .broker = {
@@ -699,6 +695,28 @@ void handle_stop()
 
 void begin()
 {
+    {
+        const auto result = espcpputils::createTask(mqtt_handle_send, "mqttSend", 4096, nullptr, 5, nullptr,
+                                                    espcpputils::CoreAffinity::Both);
+        if (result != pdPASS)
+        {
+            auto msg = std::format("failed creating mqtt task {}", result);
+            ESP_LOGE(TAG, "%.*s", msg.size(), msg.data());
+            return;
+        }
+    }
+
+    {
+        const auto result = espcpputils::createTask(mqtt_handle_receive, "mqttReceive", 4096, nullptr, 5, nullptr,
+                                                    espcpputils::CoreAffinity::Both);
+        if (result != pdPASS)
+        {
+            auto msg = std::format("failed creating mqtt task {}", result);
+            ESP_LOGE(TAG, "%.*s", msg.size(), msg.data());
+            return;
+        }
+    }
+
     if (!configs.mqttEnabled.value())
         return;
 
@@ -768,6 +786,21 @@ void update()
 void force_publish_status()
 {
     lastMqttPublish = std::nullopt;
+}
+
+MqttState getMqttState()
+{
+    return mqttState;
+}
+
+bool mqttIsConnected()
+{
+    return mqttState == MqttState::Connected;
+}
+
+bool homeassistantPublished()
+{
+    return mqttHassPublished;
 }
 
 } // namespace mqtt
