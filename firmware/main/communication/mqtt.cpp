@@ -660,12 +660,12 @@ void handle_start()
     {
         ESP_LOGE(TAG, "Failed to start MQTT client: %s", esp_err_to_name(res));
         mqttState = MqttState::Error;
+        return;
     }
-    else
-    {
-        ESP_LOGI(TAG, "MQTT client started");
-        mqttState = MqttState::Connecting;
-    }
+
+    ESP_LOGI(TAG, "MQTT client started");
+    mqttState = MqttState::Connecting;
+    mqttHassPublished = false;
 }
 
 void handle_stop()
