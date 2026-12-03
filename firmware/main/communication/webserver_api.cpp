@@ -85,7 +85,7 @@ esp_err_t cors_handler(httpd_req_t* req)
 
 esp_err_t api_get_config_handler(httpd_req_t* req)
 {
-    ESP_LOGI(TAG, "GET /api/config");
+    ESP_LOGI(TAG, "GET /api/v1/config");
 
     espcpputils::RecursiveLockHelper lockHelper{global::global_lock->handle};
 
@@ -135,6 +135,8 @@ esp_err_t api_get_config_handler(httpd_req_t* req)
             ESP_LOGI(TAG, "Last key reached");
             break;
         }
+
+        vTaskDelay(pdMS_TO_TICKS(5));
     }
 
     if (const auto res = httpd_resp_send_chunk(req, nullptr, 0); res != ESP_OK)
@@ -148,7 +150,7 @@ esp_err_t api_get_config_handler(httpd_req_t* req)
 
 esp_err_t api_set_via_get_handler(httpd_req_t* req)
 {
-    ESP_LOGI(TAG, "GET /api/set");
+    ESP_LOGI(TAG, "GET /api/v1/set");
 
     espcpputils::RecursiveLockHelper globalLockHelper{global::global_lock->handle};
     espcpputils::RecursiveLockHelper ledLockHelper{ledmanager::led_lock->handle};
@@ -294,7 +296,7 @@ esp_err_t api_set_via_post_handler(httpd_req_t* req)
 
 esp_err_t api_get_leds_handler(httpd_req_t* req)
 {
-    ESP_LOGD(TAG, "GET /api/leds");
+    ESP_LOGD(TAG, "GET /api/v1/leds");
 
     espcpputils::RecursiveLockHelper lockHelper{global::global_lock->handle};
 
@@ -343,7 +345,7 @@ esp_err_t api_get_leds_handler(httpd_req_t* req)
 
 esp_err_t api_get_status_handler(httpd_req_t* req)
 {
-    ESP_LOGI(TAG, "GET /api/status");
+    ESP_LOGI(TAG, "GET /api/v1/status");
     espcpputils::RecursiveLockHelper lockHelper{global::global_lock->handle};
 
     if (const auto res = cors_handler(req); res != ESP_OK)
@@ -371,7 +373,7 @@ esp_err_t api_get_status_handler(httpd_req_t* req)
 
 esp_err_t api_get_tasks_handler(httpd_req_t* req)
 {
-    ESP_LOGI(TAG, "GET /api/tasks");
+    ESP_LOGI(TAG, "GET /api/v1/tasks");
 
     espcpputils::RecursiveLockHelper lockHelper{global::global_lock->handle};
 
@@ -423,7 +425,7 @@ esp_err_t api_get_tasks_handler(httpd_req_t* req)
 
 esp_err_t api_get_ota_status_handler(httpd_req_t* req)
 {
-    ESP_LOGI(TAG, "GET /api/ota/status");
+    ESP_LOGI(TAG, "GET /api/v1/ota/status");
 
     espcpputils::RecursiveLockHelper lockHelper{global::global_lock->handle};
 
@@ -529,7 +531,7 @@ esp_err_t api_trigger_ota_handler(httpd_req_t* req)
     }
 
     std::string url;
-    constexpr const std::string_view urlParamName = "url";
+    constexpr std::string_view urlParamName = "url";
 
     {
         char valueBufEncoded[256];

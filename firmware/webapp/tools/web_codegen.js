@@ -52,11 +52,11 @@ namespace webserver::webserver_files {
 `;
 
 const TEMPLATE_H_FILE = `
-constexpr const int {{name}}_size = {{size}};
-constexpr const uint8_t {{name}}[] = {
+constexpr int {{name}}_size = {{size}};
+constexpr uint8_t {{name}}[] = {
 {{data}}
 };
-constexpr const char {{name}}_mime[] = "{{mime}}";
+constexpr char {{name}}_mime[] = "{{mime}}";
 
 esp_err_t {{name}}_handler(httpd_req_t *req)
 {

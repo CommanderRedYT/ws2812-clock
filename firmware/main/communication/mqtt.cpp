@@ -90,14 +90,19 @@ std::string format_error(const esp_mqtt_error_codes_t * error_handle)
     {
         counter = 0;
 
-        while (auto entry = publishQueue.tryPop())
+        while (true)
         {
             if (counter >= 5)
             {
                 ESP_LOGI(TAG, "Taking a break handling publishing...");
-                vTaskDelay(pdMS_TO_TICKS(250));
+                vTaskDelay(pdMS_TO_TICKS(25));
                 break;
             }
+
+            const auto entry = publishQueue.tryPop();
+
+            if (!entry)
+                break;
 
             counter++;
 
@@ -110,12 +115,14 @@ std::string format_error(const esp_mqtt_error_codes_t * error_handle)
                 continue;
             }
 
-            if (client.publish(std::get<0>(*entry), std::get<1>(*entry), 1, 1) < 0)
+            const auto topic = std::get<0>(*entry);
+            if (client.publish(topic, std::get<1>(*entry), 1, 1) < 0)
             {
                 ESP_LOGE(TAG, "mqtt_send_handle: publish failed");
-                publishQueue.clear();
                 continue;
             }
+
+            ESP_LOGI(TAG, "mqtt_send_handle: publish to %s succeeded", topic.c_str());
 
             vTaskDelay(pdMS_TO_TICKS(1));
         }
@@ -135,14 +142,19 @@ std::string format_error(const esp_mqtt_error_codes_t * error_handle)
     {
         counter = 0;
 
-        while (auto entry = receiveQueue.tryPop())
+        while (true)
         {
             if (counter >= 5)
             {
                 ESP_LOGI(TAG, "Taking a break handling receiving...");
-                vTaskDelay(pdMS_TO_TICKS(250));
+                vTaskDelay(pdMS_TO_TICKS(25));
                 break;
             }
+
+            const auto entry = receiveQueue.tryPop();
+
+            if (!entry)
+                break;
 
             counter++;
 
@@ -276,6 +288,8 @@ void publishStatus()
 void publishHomeassistantDiscovery()
 {
     static StaticJsonDocument<1024> doc;
+    static std::string payload{};
+    payload.clear();
 
     const std::optional<std::string> configurationUrl = []() -> std::optional<std::string> {
         if (const auto ip_result = wifi_stack::get_ip_info(wifi_stack::esp_netifs[ESP_IF_WIFI_STA]))
@@ -320,7 +334,7 @@ void publishHomeassistantDiscovery()
         doc["unique_id"] = std::format("{}_bme280_temp", configs.hostname.value());
         fillCommonStuff(doc);
 
-        std::string payload;
+        payload.clear();
         serializeJson(doc, payload);
 
         publishQueue.push(std::make_tuple(
@@ -342,7 +356,7 @@ void publishHomeassistantDiscovery()
         doc["unique_id"] = std::format("{}_bme280_pressure", configs.hostname.value());
         fillCommonStuff(doc);
 
-        std::string payload;
+        payload.clear();
         serializeJson(doc, payload);
 
         publishQueue.push(std::make_tuple(
@@ -364,7 +378,7 @@ void publishHomeassistantDiscovery()
         doc["unique_id"] = std::format("{}_bme280_humidity", configs.hostname.value());
         fillCommonStuff(doc);
 
-        std::string payload;
+        payload.clear();
         serializeJson(doc, payload);
 
         publishQueue.push(std::make_tuple(
@@ -392,7 +406,7 @@ void publishHomeassistantDiscovery()
         doc["unique_id"] = std::format("{}_wifi_rssi", configs.hostname.value());
         fillCommonStuff(doc);
 
-        std::string payload;
+        payload.clear();
         serializeJson(doc, payload);
 
         publishQueue.push(std::make_tuple(
@@ -411,7 +425,7 @@ void publishHomeassistantDiscovery()
         doc["unique_id"] = std::format("{}_wifi_ssid", configs.hostname.value());
         fillCommonStuff(doc);
 
-        std::string payload;
+        payload.clear();
         serializeJson(doc, payload);
 
         publishQueue.push(std::make_tuple(
@@ -430,7 +444,7 @@ void publishHomeassistantDiscovery()
         doc["unique_id"] = std::format("{}_wifi_bssid", configs.hostname.value());
         fillCommonStuff(doc);
 
-        std::string payload;
+        payload.clear();
         serializeJson(doc, payload);
 
         publishQueue.push(std::make_tuple(
@@ -449,7 +463,7 @@ void publishHomeassistantDiscovery()
         doc["unique_id"] = std::format("{}_wifi_ip", configs.hostname.value());
         fillCommonStuff(doc);
 
-        std::string payload;
+        payload.clear();
         serializeJson(doc, payload);
 
         publishQueue.push(std::make_tuple(
@@ -471,7 +485,7 @@ void publishHomeassistantDiscovery()
         doc["unique_id"] = std::format("{}_uptime", configs.hostname.value());
         fillCommonStuff(doc);
 
-        std::string payload;
+        payload.clear();
         serializeJson(doc, payload);
 
         publishQueue.push(std::make_tuple(
@@ -503,7 +517,7 @@ void publishHomeassistantDiscovery()
         doc["unique_id"] = std::format("{}_light", configs.hostname.value());
         fillCommonStuff(doc);
 
-        std::string payload;
+        payload.clear();
         serializeJson(doc, payload);
 
         publishQueue.push(std::make_tuple(
@@ -525,7 +539,7 @@ void publishHomeassistantDiscovery()
         doc["unique_id"] = std::format("{}_text", configs.hostname.value());
         fillCommonStuff(doc);
 
-        std::string payload;
+        payload.clear();
         serializeJson(doc, payload);
 
         publishQueue.push(std::make_tuple(
